@@ -33,6 +33,30 @@ Both successful responses include the priority, score and model version.
 
 If the model fails to load, `GET /health` still returns `200` because the application is alive. Both `GET /ready` and a valid prediction request return `503`. A caller can wait or retry without mistaking a missing model for a low-priority ticket.
 
+## Docker Compose request paths
+
+```mermaid
+flowchart TD
+    Host["Host client on the runner"] --> Loopback["127.0.0.1:8081"]
+    Loopback -->|Port forwarding| API["API container · Uvicorn on port 8000"]
+    Smoke["Smoke container"] -->|"http://api:8000"| API
+    API --> Check["GET /ready"]
+    API --> Health["GET /health"]
+    API --> Predict["POST /v1/predict"]
+    Check --> Model["Loaded model"]
+    Predict --> Model
+```
+
+The host publishes port `8081` on loopback so only local clients can use that binding. The smoke container reaches the API directly by its Compose service name, `api`, on port `8000`. Changing the host port leaves this internal address unchanged. Compose uses the default in `${API_PORT:-8081}` when the variable is unset or empty. The example file documents that value.
+
+Both services use `awlawiya:workshop`. Its Dockerfile installs the pinned runtime dependencies during the build, copies the application and model into `/service` and sets the runtime user to `10001:10001`. The API starts Uvicorn. The smoke service overrides the image command to run `scripts/smoke.py`.
+
+1. The API health check runs `scripts/smoke.py --ready-only` inside the API container. It checks `GET /ready` on `127.0.0.1:8000` and requires HTTP 200 with `status` equal to `ready`.
+2. Compose declares `service_healthy` as the dependency for smoke. In Actions, `docker compose up --build --wait api` waits for readiness before the workflow starts the smoke command with `--no-deps`.
+3. The full smoke test checks readiness, liveness and three prediction requests. It verifies both labels, the score range, the reported model version and rejection of an empty JSON object.
+
+[Run 7](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) verified the [HTTP responses](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:7:1) and the [live host binding and image title](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:8:1) for [commit 7bf30b4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/7bf30b41a4e4843261be80943b69dd65e1f8e5d6).
+
 ## From the notebook to a verified build
 
 The [notebook](notebooks/Awlawiya.ipynb) holds the marked source cells. [materialize.py](tools/materialize.py) writes the files selected by the stage. The workflow runs checks on those generated files. Keeping one source notebook avoids maintaining a second copy of the Python service by hand.
@@ -52,7 +76,7 @@ flowchart TD
     Release --> Staging["Test image by digest"]
 ```
 
-The diagram includes planned delivery steps. Stage 3 requires a peer or instructor to review the pull request. After the feedback is recorded, the automated checks must pass on the same revision before merge. [Run 4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49091437744) verifies the Stage 1 setup at commit `e5913a2`. [Run 5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803) passed for [commit eb197d5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b), which added the fractional follow-up test. Container checks, review and release are still pending.
+The diagram includes planned delivery steps. Stage 3 requires a peer or instructor to review the pull request. After the feedback is recorded, the automated checks must pass on the same revision before merge. [Run 4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49091437744) verifies the Stage 1 setup at commit `e5913a2`. [Run 5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803) passed for [commit eb197d5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b), which added the fractional follow-up test. Stage 2 passed the Compose checks above. The review, release and staging steps are planned for Day 3.
 
 ## What a reviewer can trace
 

@@ -1,6 +1,6 @@
 # Awlawiya | Support ticket priority
 
-[**@mohammedqh1**](https://github.com/mohammedqh1) · [Notebook](notebooks/Awlawiya.ipynb) · [Architecture](ARCHITECTURE.md) · [Day 1 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803)
+[**@mohammedqh1**](https://github.com/mohammedqh1) · [Notebook](notebooks/Awlawiya.ipynb) · [Architecture](ARCHITECTURE.md) · [Day 2 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) · [Day 1 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803)
 
 Awlawiya suggests a priority of `normal` or `high` for a synthetic support ticket. It considers how long the ticket has been open, how many times the customer has followed up and whether the service is interrupted. The API has no connection to a live support queue.
 
@@ -25,7 +25,32 @@ These are calculated examples using the weights in `synthetic-lr-v1`. The priori
 
 All three fields are required. `hours_open` accepts fractional hours from 0 to 720. `followups` accepts integers from 0 to 30. `service_interrupted` must be a JSON boolean. The API rejects additional fields.
 
-## Testing & Results
+## Day 2 · Docker Compose verification
+
+On 14 December 2026, [Actions run 7](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) built `awlawiya:workshop` from [commit 7bf30b4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/7bf30b41a4e4843261be80943b69dd65e1f8e5d6) and started the API. Once the model was ready, a second container sent HTTP requests to `http://api:8000`.
+
+| Check | Observed result |
+| --- | --- |
+| [Colab notebook](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/blob/7bf30b41a4e4843261be80943b69dd65e1f8e5d6/notebooks/Awlawiya.ipynb) | 13 tests passed in 0.29 s |
+| [Install and test](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:5:1) | 13 tests passed in 0.46 s on GitHub Actions |
+| [Run Compose acceptance](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:7:1) | Both predictions used `synthetic-lr-v1`. The responses were `200 normal`, `200 high` and `422` for an empty JSON object (`{}`). |
+| [Verify the Day 2 port and image label](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:8:1) | Docker reported `127.0.0.1:8081` for container port `8000`. The title was `Awlawiya - Mohammed Alqahtani` and `.env.example` contained `API_PORT=8081`. |
+
+The [request path diagram](ARCHITECTURE.md#docker-compose-request-paths) shows why the host and the smoke container use different ports.
+
+### Reproduce the Compose checks
+
+Download and extract [awlawiya-stage-2](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/artifacts/16730356209) from run 7. From the directory containing `compose.yaml`, run these commands with Docker Compose installed and `API_PORT` unset.
+
+```sh
+docker compose up --build --wait api
+docker compose run --rm --no-deps smoke
+docker compose port api 8000
+docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.title" }}' awlawiya:workshop
+docker compose down -v
+```
+
+## Day 1 · API tests
 
 **Day 1 · Colab · 13 December 2026** — All **8 tests passed in 0.32 seconds** in the D1.C run. The test suite checks the priority threshold, the response fields and invalid inputs.
 
@@ -103,11 +128,10 @@ with TestClient(create_app(Settings(Path("model/unknown.json")))) as client:
 
 To repeat the checks in Colab, open an editable copy of the [Day 1 notebook](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/blob/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b/notebooks/Awlawiya.ipynb). Keep `STAGE = 1`, run the setup cells, then run the Day 1 sections in order through D1.C. The [workflow](.github/workflows/workshop.yml) rebuilds the project from the saved notebook and runs the Python tests on GitHub.
 
-### Remaining workshop evidence
+## Day 3 · Evidence to collect
 
 | Milestone | Evidence to collect |
 | --- | --- |
-| Docker Compose | Run link, HTTP smoke result, host port and image title |
 | Code review | Reviewed pull request, failing regression check and passing fix |
 | Release | Final commit, tag, image digest and staging run |
 
