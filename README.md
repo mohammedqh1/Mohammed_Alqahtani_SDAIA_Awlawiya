@@ -11,7 +11,7 @@ Awlawiya suggests a priority of `normal` or `high` for a synthetic support ticke
 | [API and model tests](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | 14 passed, including the exact cutoff and a new rounding case |
 | [Code quality](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:7:1) | Ruff passed, 9 files matched the formatter and mypy checked 5 source files |
 | [Day 2 Docker Compose](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) | HTTP 200 for both priority labels and HTTP 422 for invalid input |
-| [Day 3 review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) | Pending a peer or instructor review. The full workflow stops before Compose until acceptance is recorded. |
+| [Day 3 review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) | Codex (AI) accepted the fix after retesting the cutoff. [Review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#pullrequestreview-6347268255) · [Response](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#issuecomment-7728901160) · [PR checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1/checks) |
 
 ## Quick start
 
@@ -67,7 +67,7 @@ All three fields are required. `hours_open` accepts fractional hours from 0 to 7
 | [Run 9 · Compile](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498291455/job/152381914134#step:5:1) | Python source compiled before dependency installation and tests. |
 | [Run 10 · Deliberate regression](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498431310/job/152382393448#step:6:1) | A strict `>` returned `normal` at exactly 0.5. The boundary test failed and 12 tests passed. |
 | [Run 12 · Repair](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498649408/job/152383134923#step:6:1) | Restoring `>=` passed the original 13 tests. The review decision remained pending. |
-| [Run 14 · Rounding test](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | All 14 tests passed after adding a check for scores just below 0.5. The separate approval check is still open. |
+| [Run 14 · Rounding test](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | All 14 tests passed after adding a check for scores just below 0.5. This run preceded the recorded AI review. |
 
 ### Why the response keeps extra precision near 0.5
 
@@ -75,7 +75,7 @@ A ticket open for 70.12225 hours with no follow-ups and no interruption scored a
 
 ### Release status
 
-The review record is pending. After a reviewer accepts the changes, the final revision must pass the Stage 3 workflow before merge. Publication and temporary staging require a new version tag on the verified `main` commit.
+The notebook records the [AI review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#pullrequestreview-6347268255) and [implementation response](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#issuecomment-7728901160). The workshop uses the same assistant for both roles. The [Stage 3 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1/checks) must pass before merge. A new version tag on the verified `main` commit triggers publication and temporary staging.
 
 ## Day 2 · Docker Compose verification
 
