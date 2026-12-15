@@ -74,24 +74,19 @@ flowchart TD
     Decision -->|No| Hold["Stop before Compose"]
     Decision -->|Yes| Compose
     Compose --> Artifact
-    Artifact -->|Approved Stage 3 PR| Main["Merge and verify main"]
+    Artifact -->|Reviewed Stage 3 PR| Main["Merge and verify main"]
     Main --> Release["Tag and publish verified image"]
     Release --> Staging["Test image by digest"]
 ```
 
-The diagram includes planned delivery steps. This workshop submission uses an AI review for Stage 3. After the feedback is recorded, the automated checks must pass on the same revision before merge. [Run 4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49091437744) verifies the Stage 1 setup at commit `e5913a2`. [Run 5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803) passed for [commit eb197d5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b), which added the fractional follow-up test. Stage 2 passed the Compose checks above. [Run 14](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:7:1) passed the 14 tests, Ruff and mypy, then stopped at the pending review decision.
+## Verified release
 
-### Review and release
+[PR #1](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) records the AI review and the fix for score rounding near 0.5. The workflow checks the review decision in the generated `REVIEW.md`. [Run 22](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49500537897) verified the merged source on [main](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/3d39656e823107e8b67c00972647b09b98602002).
 
-Codex (AI) implemented and reviewed the rounding fix. The notebook records the [finding](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#pullrequestreview-6347268255), [response](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#issuecomment-7728901160) and decision in the cell that generates `REVIEW.md`. The workflow checks the recorded text. GitHub branch protection and formal account approvals remain separate.
+[Release v1.0.0](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/releases/tag/v1.0.0) points to that same commit. The [publish job](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49503815924/job/152401599458) checked its ancestry, built the image from the verified artifact and pushed it to GHCR. A separate [staging job](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49503815924/job/152401905131) pulled the image by digest, waited for readiness, checked both priorities and an invalid request, then removed the container.
 
-A merge triggers another verification on `main`. For a new version tag, the publication job checks the stage and commit ancestry before pushing the image to GHCR. A separate runner pulls that exact digest, waits for readiness, runs the HTTP checks and removes the temporary container.
+```text
+ghcr.io/mohammedqh1/mohammed_alqahtani_sdaia_awlawiya@sha256:89633f5dc141898a3f3cd8d79247fdaffb4c5b1421d705694a3c3bd40831902a
+```
 
-## What a reviewer can trace
-
-- **Repository.** The commit identifies the notebook, extraction tool and workflow behind a check.
-- **Build artifact.** Each stage contains the generated files for that stage. The final package adds the container configuration, smoke checks, quality settings and review record to the service, model and tests.
-- **Prediction.** The response identifies the model version. The version and a saved request make it possible to compare two builds.
-- **Release.** The planned staging check pulls the published image by its digest. The digest identifies the exact image that passed the check.
-
-The synthetic examples can verify input handling and the priority boundary. Estimating the impact on real riders would require representative tickets and independent priority labels.
+The commit identifies the source, the digest identifies the container image, and `synthetic-lr-v1` identifies the weights used for each prediction. See the [release evidence](SUBMISSION.md) for the complete record.
