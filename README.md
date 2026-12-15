@@ -68,6 +68,7 @@ All three fields are required. `hours_open` accepts fractional hours from 0 to 7
 | [Run 10 · Deliberate regression](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498431310/job/152382393448#step:6:1) | A strict `>` returned `normal` at exactly 0.5. The boundary test failed and 12 tests passed. |
 | [Run 12 · Repair](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498649408/job/152383134923#step:6:1) | Restoring `>=` passed the original 13 tests. The review decision remained pending. |
 | [Run 14 · Rounding test](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | All 14 tests passed after adding a check for scores just below 0.5. This run preceded the recorded AI review. |
+| [Run 18 · Full verification](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49500074501) and [PR run 19](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49500086343) | Both checks passed for [5c355ca](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/5c355ca74d71a476199ea39a939090b56c186648). All 14 tests, static checks, Compose requests and the port and title checks passed. The workflow saved `awlawiya-stage-3`. |
 
 ### Why the response keeps extra precision near 0.5
 
