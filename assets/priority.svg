@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="294" viewBox="0 0 1100 294" role="img" aria-labelledby="title desc">
+<title id="title">How a service interruption changes the suggested priority</title>
+<desc id="desc">With two hours open and two follow-ups, the score rises from 0.016288 to 0.564396 when the service is interrupted. The cutoff is 0.5.</desc>
+<rect width="1100" height="294" rx="20" fill="#10263c"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f1f6fc">
+<text x="38" y="54" font-size="32" font-weight="bold">What changes when service stops?</text>
+<text x="39" y="91" font-size="21" fill="#b9cede">2 hours open   /   2 follow-ups   /   synthetic-lr-v1</text>
+<g fill="#345066"><rect x="285" y="147" width="480" height="18" rx="9"/><rect x="285" y="207" width="480" height="18" rx="9"/></g>
+<rect x="285" y="147" width="7.82" height="18" rx="3" fill="#5eead4"/>
+<rect x="285" y="207" width="270.91" height="18" rx="9" fill="#ffbf69"/>
+<path d="M525 135V239" stroke="#f1f6fc" stroke-width="2" stroke-dasharray="5 4"/>
+<g font-size="21"><text x="39" y="163">Service available</text><text x="39" y="223">Service interrupted</text>
+<text x="799" y="163">0.016288</text><text x="799" y="223">0.564396</text>
+<g font-weight="bold"><text x="944" y="163" fill="#5eead4">normal</text><text x="944" y="223" fill="#ffbf69">high</text></g></g>
+<g font-size="18" text-anchor="middle" fill="#c2d6e5"><text x="285" y="264">0</text><text x="525" y="264">0.5 cutoff</text><text x="765" y="264">1</text></g></g></svg>

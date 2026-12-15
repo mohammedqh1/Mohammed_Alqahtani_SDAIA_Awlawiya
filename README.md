@@ -1,186 +1,111 @@
-# Awlawiya | Support ticket priority
+# Awlawiya | Support ticket priority API
 
-[**@mohammedqh1**](https://github.com/mohammedqh1) · [Notebook](notebooks/Awlawiya.ipynb) · [Architecture](ARCHITECTURE.md) · [Review PR #1](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) · [Day 2 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) · [Day 1 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803)
+**Mohammed Alqahtani** · SDAIA Academy · Software Engineering Practices for AI Systems
 
-Awlawiya suggests a priority of `normal` or `high` for a synthetic support ticket. It considers how long the ticket has been open, how many times the customer has followed up and whether the service is interrupted. The API has no connection to a live support queue.
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/blob/main/notebooks/Awlawiya.ipynb)
+[![Verification](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/workflows/workshop.yml/badge.svg?branch=main)](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/workflows/workshop.yml)
+
+[Notebook](notebooks/Awlawiya.ipynb) · [Quick start](#quick-start) · [Architecture](ARCHITECTURE.md) · [Release evidence](SUBMISSION.md) · [v1.0.0](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/releases/tag/v1.0.0)
+
+Awlawiya helps a support team decide which tickets to look at first. A FastAPI endpoint takes the time a ticket has been open, the number of follow-ups and whether service is interrupted. It returns a suggested priority, a score and the model version. All examples are synthetic and the service has no connection to a live queue.
+
+![Two hours open and two follow-ups. Service available scores 0.016288, normal. An interruption raises the score to 0.564396, high.](assets/priority.svg)
+
+The two tickets differ in one field. An interruption pushes this example over the **0.5** cutoff. A score exactly at the cutoff also receives `high` priority.
 
 ## Key results
 
-| Evidence | Result |
+| Check | Verified outcome |
 | --- | --- |
-| [API and model tests](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | 14 passed, including the exact cutoff and a new rounding case |
-| [Code quality](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:7:1) | Ruff passed, 9 files matched the formatter and mypy checked 5 source files |
-| [Day 2 Docker Compose](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) | HTTP 200 for both priority labels and HTTP 422 for invalid input |
-| [Day 3 review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) | Codex (AI) accepted the fix after retesting the cutoff. [Review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#pullrequestreview-6347268255) · [Response](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#issuecomment-7728901160) · [PR checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1/checks) |
+| [Tests and quality](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49503815924/job/152401698718) | 14 tests passed. Ruff checked formatting and lint rules. mypy checked five source files. |
+| [Docker Compose](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49503815924/job/152401698718#step:9:1) | The API listened on container port `8000` with host access through `127.0.0.1:8081`. OCI title `Awlawiya - Mohammed Alqahtani`. |
+| [Published image](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49503815924/job/152401599458) | GHCR accepted `v1.0.0` from [verified commit 3d39656](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/3d39656e823107e8b67c00972647b09b98602002). |
+| [Temporary staging](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49503815924/job/152401905131) | A fresh pull by digest passed the HTTP checks for `normal`, `high` and invalid input. |
 
 ## Quick start
 
-Use Python 3.12 in a fresh virtual environment. From the repository root, extract the marked cells from the [notebook](notebooks/Awlawiya.ipynb) into a new directory and start the API.
+With Python 3.12, Git and Docker Compose installed, run the following from a terminal. The extraction step reads the marked notebook cells and writes 18 files to a fresh `build/` directory.
 
 ```sh
+git clone https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya.git
+cd Mohammed_Alqahtani_SDAIA_Awlawiya
 python tools/materialize.py notebooks/Awlawiya.ipynb build
 cd build
+docker compose up --build --wait api
+docker compose run --rm --no-deps smoke
+```
+
+You can also extract the [Stage 3 artifact](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49503815924/artifacts/16861467061) and run the two Docker commands from the folder containing `compose.yaml`.
+
+Open [Swagger UI](http://127.0.0.1:8081/docs) or the [OpenAPI schema](http://127.0.0.1:8081/openapi.json). Try the following request while the API is running.
+
+```sh
+curl -sS http://127.0.0.1:8081/v1/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"hours_open":2,"followups":0,"service_interrupted":false}'
+```
+
+The [Day 1 demo](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/blob/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b/notebooks/Awlawiya.ipynb) returned HTTP 200 for this ticket.
+
+```json
+{"priority":"normal","score":0.004084,"model_version":"synthetic-lr-v1"}
+```
+
+Stop the local services with `docker compose down -v` from the same directory.
+
+<details>
+<summary>Run the tests and API with Python only</summary>
+
+From the generated `build/` directory in a fresh Python 3.12 virtual environment, run the following.
+
+```sh
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy app
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [the local API documentation](http://127.0.0.1:8000/docs) to try a prediction. With the server running, use a second terminal from the repository root to run `python build/scripts/smoke.py`. For Docker Compose, the host port is 8081.
-
-## Repository guide
-
-| Location | Purpose |
-| --- | --- |
-| [notebooks/Awlawiya.ipynb](notebooks/Awlawiya.ipynb) | Source cells, engineering notes, tests and the review record |
-| [tools/materialize.py](tools/materialize.py) | Extracts the files for the selected stage without running notebook code |
-| [.github/workflows/workshop.yml](.github/workflows/workshop.yml) | Compiles, tests and packages the service, then publishes on a verified tag |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Request paths, ports and delivery steps |
-| `build/` | Generated application, model, tests, Docker files and `REVIEW.md`. Recreate this directory from the notebook. |
-
-## What changes when service stops?
-
-Imagine two riders who opened support tickets two hours ago. Both followed up twice. One can still use the service. The other reports an interruption. Holding the other inputs constant makes it easy to see how the model uses that last piece of information.
-
-| Service interrupted | Calculated score | Expected priority |
-| --- | ---: | --- |
-| No | 0.016288 | `normal` |
-| Yes | 0.564396 | `high` |
-
-These are calculated examples using the weights in `synthetic-lr-v1`. The priority changes at a score of 0.5. Neither score estimates how often a real support team would agree with the recommendation.
-
-## API contract
-
-| Request | Expected behavior |
-| --- | --- |
-| `GET /health` | Returns `200` while the API is running. |
-| `GET /ready` | Returns `200` and the model version when loaded, or `503` if the model is unavailable. |
-| `POST /v1/predict` | Returns a prediction with `200`, rejects invalid input with `422`, or returns `503` for a valid request when the model is unavailable. |
-
-All three fields are required. `hours_open` accepts fractional hours from 0 to 720. `followups` accepts integers from 0 to 30. `service_interrupted` must be a JSON boolean. The API rejects additional fields.
-
-## Day 3 · Regression and review
-
-[PR #1](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) tracks the proposed merge into `main`. These are branch runs for individual commits.
-
-| Change | What the run showed |
-| --- | --- |
-| [Run 9 · Compile](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498291455/job/152381914134#step:5:1) | Python source compiled before dependency installation and tests. |
-| [Run 10 · Deliberate regression](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498431310/job/152382393448#step:6:1) | A strict `>` returned `normal` at exactly 0.5. The boundary test failed and 12 tests passed. |
-| [Run 12 · Repair](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498649408/job/152383134923#step:6:1) | Restoring `>=` passed the original 13 tests. The review decision remained pending. |
-| [Run 14 · Rounding test](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | All 14 tests passed after adding a check for scores just below 0.5. This run preceded the recorded AI review. |
-| [Run 18 · Full verification](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49500074501) and [PR run 19](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49500086343) | Both checks passed for [5c355ca](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/5c355ca74d71a476199ea39a939090b56c186648). All 14 tests, static checks, Compose requests and the port and title checks passed. The workflow saved `awlawiya-stage-3`. |
-
-### Why the response keeps extra precision near 0.5
-
-A ticket open for 70.12225 hours with no follow-ups and no interruption scored about 0.499999664. Returning the score rounded to six decimals displayed 0.5 alongside `normal`. The service now retains the raw score when rounding would cross the cutoff. The model and the priority rule are unchanged.
-
-### Release status
-
-The notebook records the [AI review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#pullrequestreview-6347268255) and [implementation response](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#issuecomment-7728901160). The workshop uses the same assistant for both roles. The [Stage 3 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1/checks) must pass before merge. A new version tag on the verified `main` commit triggers publication and temporary staging.
-
-## Day 2 · Docker Compose verification
-
-On 14 December 2026, [Actions run 7](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) built `awlawiya:workshop` from [commit 7bf30b4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/7bf30b41a4e4843261be80943b69dd65e1f8e5d6) and started the API. Once the model was ready, a second container sent HTTP requests to `http://api:8000`.
-
-| Check | Observed result |
-| --- | --- |
-| [Colab notebook](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/blob/7bf30b41a4e4843261be80943b69dd65e1f8e5d6/notebooks/Awlawiya.ipynb) | 13 tests passed in 0.29 s |
-| [Install and test](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:5:1) | 13 tests passed in 0.46 s on GitHub Actions |
-| [Run Compose acceptance](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:7:1) | Both predictions used `synthetic-lr-v1`. The responses were `200 normal`, `200 high` and `422` for an empty JSON object (`{}`). |
-| [Verify the Day 2 port and image label](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:8:1) | Docker reported `127.0.0.1:8081` for container port `8000`. The title was `Awlawiya - Mohammed Alqahtani` and `.env.example` contained `API_PORT=8081`. |
-
-The [request path diagram](ARCHITECTURE.md#docker-compose-request-paths) shows why the host and the smoke container use different ports.
-
-### Reproduce the Compose checks
-
-Download and extract [awlawiya-stage-2](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/artifacts/16730356209) from run 7. From the directory containing `compose.yaml`, run these commands with Docker Compose installed and `API_PORT` unset.
-
-```sh
-docker compose up --build --wait api
-docker compose run --rm --no-deps smoke
-docker compose port api 8000
-docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.title" }}' awlawiya:workshop
-docker compose down -v
-```
-
-## Day 1 · API tests
-
-**Day 1 · Colab · 13 December 2026** — All **8 tests passed in 0.32 seconds** in the D1.C run. The test suite checks the priority threshold, the response fields and invalid inputs.
-
-The additional test sends `0.5` as `followups` and expects HTTP `422`. A follow-up represents a single event, so only whole numbers count. A ticket can stay open for a fraction of an hour.
-
-### Observed prediction
-
-The Colab demo submitted this ticket to `POST /v1/predict` using FastAPI’s test client.
-
-```json
-{
-  "hours_open": 2,
-  "followups": 0,
-  "service_interrupted": false
-}
-```
-
-The API returned **HTTP 200** with the following body.
-
-```json
-{
-  "priority": "normal",
-  "score": 0.004084,
-  "model_version": "synthetic-lr-v1"
-}
-```
-
-### Validation and model readiness
-
-| Check | Observed result | Interpretation |
-| --- | --- | --- |
-| Send `"0"` as the follow-up count | `POST /v1/predict` returned `422` | The API requires an integer, even when the text contains a digit. |
-| Start the app with `model/unknown.json` | `GET /health` returned `200` | The API process stayed alive. |
-| Check readiness with the same missing model | `GET /ready` returned `503` | The service correctly reported that it could not make predictions. |
-
-The warning `Model did not load; prediction is unavailable.` came from the deliberate missing-file test.
-
-### Valid request with a missing model
-
-A separate local check on 14 December 2026 used the Day 1 files from commit `eb197d5`. With the same valid ticket as above and a missing model file, `POST /v1/predict` returned **HTTP 503** with `{"detail":"Model not ready"}`. This check ran separately from the eight Colab tests.
-
-<details>
-<summary>Reproduce the 503 response</summary>
-
-Run this Python snippet from the extracted Day 1 artifact directory with the development dependencies installed. It changes the model path for one test client and leaves the model file intact.
-
-```python
-from pathlib import Path
-
-from fastapi.testclient import TestClient
-
-from app.main import create_app
-from app.settings import Settings
-
-ticket = {"hours_open": 2, "followups": 0, "service_interrupted": False}
-with TestClient(create_app(Settings(Path("model/unknown.json")))) as client:
-    response = client.post("/v1/predict", json=ticket)
-    print(response.status_code, response.json())
-    assert response.status_code == 503
-    assert response.json() == {"detail": "Model not ready"}
-```
+In a second terminal in `build/`, run `python scripts/smoke.py`. Direct Python runs use port 8000. Compose publishes port 8081 by default.
 
 </details>
 
-### Verification record
+## API contract
 
-| Check | Result | Evidence |
+| Required JSON field | Accepted values |
+| --- | --- |
+| `hours_open` | Number from 0 to 720, including fractional hours |
+| `followups` | Integer from 0 to 30. Both `"0"` and `0.5` fail validation. |
+| `service_interrupted` | JSON boolean, either `true` or `false` |
+
+Additional fields are rejected. The API checks inputs before it tries to score a request.
+
+| Route | Model loaded | Model missing or corrupt |
 | --- | --- | --- |
-| Colab setup | Ready | `Environment ready. Start with D1.A.` |
-| GitHub Actions setup | Passed | [Commit e5913a2](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/e5913a27872872c8e95fb59c4113c73a4e2fc8ac) · [Setup run 4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49091437744) |
-| Day 1 API tests in Colab | Passed | `8 passed in 0.32s` |
-| Day 1 API tests on GitHub | Passed | [Commit eb197d5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b) · [Run 5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803) · [Verify workshop](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803/job/151029362676) |
+| `GET /health` | 200 alive | 200 alive |
+| `GET /ready` | 200 ready with model version | 503 |
+| `POST /v1/predict` with valid input | 200 with priority, score and model version | 503 |
+| `POST /v1/predict` with invalid input | 422 | 422 |
 
-### How to reproduce Day 1
+## How the service works
 
-To repeat the checks in Colab, open an editable copy of the [Day 1 notebook](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/blob/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b/notebooks/Awlawiya.ipynb). Keep `STAGE = 1`, run the setup cells, then run the Day 1 sections in order through D1.C. The [workflow](.github/workflows/workshop.yml) rebuilds the project from the saved notebook and runs the Python tests on GitHub.
+FastAPI validates the request. The model adapter loads weights from `MODEL_PATH` at startup, and the domain code applies the cutoff to the raw score. Separating readiness from liveness lets Compose wait until predictions are available. See the [request and delivery diagrams](ARCHITECTURE.md).
 
-## Project origin
+**Why precision matters.** A ticket open for 70.12225 hours with zero follow-ups and no interruption scored about 0.499999664. Rounding to six decimals made the API display 0.5 alongside `normal`. The response now keeps the raw score when rounding would cross the cutoff. [PR #1](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) documents the fix and the extra test. Codex assisted with implementation and review.
 
-This project builds on the [Awlawiya workshop starter](https://github.com/almiyead-rgb/awlawiya-ai-software-workshop). The examples use synthetic data. Passing these checks demonstrates the behavior of the API on fixed examples. It does not establish prediction accuracy on real tickets.
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| [notebooks/Awlawiya.ipynb](notebooks/Awlawiya.ipynb) | Source for all three stages, including tests, model, container settings and review notes |
+| [tools/materialize.py](tools/materialize.py) | Extracts the current stage without executing notebook code |
+| [.github/workflows/workshop.yml](.github/workflows/workshop.yml) | Checks branches and pull requests, then publishes and tests tagged builds |
+| [SUBMISSION.md](SUBMISSION.md) | Daily results, [intentional failure](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498431310), [repair](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49500074501), review, release SHA and exact image digest |
+| `build/` | Generated locally. Includes `app/`, `model/`, `tests/`, `scripts/`, Docker files and `REVIEW.md`. |
+
+## Model and limitations
+
+The starter includes a logistic model, `synthetic-lr-v1`, fitted to 400 synthetic examples. The score is a ranking signal. It does not measure calibrated confidence. Before using the service for real tickets, I would compare predictions with independent support-team labels and measure how often urgent cases are missed.
+
+Built from the Awlawiya workshop starter for the SDAIA Academy training program.
