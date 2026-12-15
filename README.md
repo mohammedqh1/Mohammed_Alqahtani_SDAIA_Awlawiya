@@ -1,49 +1,186 @@
-# Awlawiya | Software Engineering Practices for AI Systems
+# Awlawiya | Support ticket priority
 
-**Start with one notebook. Finish with a verified model service.** You will build a FastAPI API, run it with Docker Compose, and use GitHub Actions to publish and check the same project. This is a three-day workshop for learners who know basic Python. No fixed class hours and no separate capstone. Free Google and GitHub accounts are enough for the workshop path. You do not need a paid plan, a model API key, a personal access token, a GPU, or a billing setup.
+[**@mohammedqh1**](https://github.com/mohammedqh1) · [Notebook](notebooks/Awlawiya.ipynb) · [Architecture](ARCHITECTURE.md) · [Review PR #1](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) · [Day 2 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) · [Day 1 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803)
 
-**[Open in Colab · Start here](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=start)** · [Jump to the daily Colab labs](#2-build-and-verify) · [Optional videos by day](VIDEOS.md)
+Awlawiya suggests a priority of `normal` or `high` for a synthetic support ticket. It considers how long the ticket has been open, how many times the customer has followed up and whether the service is interrupted. The API has no connection to a live support queue.
 
-[![Open student website](docs/assets/open-student-website.svg)](https://almiyead-rgb.github.io/awlawiya-ai-software-workshop/)
+## Key results
 
-[Create your own learner repository](https://github.com/almiyead-rgb/awlawiya-ai-software-workshop/generate)
+| Evidence | Result |
+| --- | --- |
+| [API and model tests](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | 14 passed, including the exact cutoff and a new rounding case |
+| [Code quality](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:7:1) | Ruff passed, 9 files matched the formatter and mypy checked 5 source files |
+| [Day 2 Docker Compose](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) | HTTP 200 for both priority labels and HTTP 422 for invalid input |
+| [Day 3 review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) | Codex (AI) accepted the fix after retesting the cutoff. [Review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#pullrequestreview-6347268255) · [Response](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#issuecomment-7728901160) · [PR checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1/checks) |
 
-**Student guides:** [Set up, name, connect and save](STUDENT_GUIDE.md) · [README template](templates/LEARNER_README.md) · [Architecture template](templates/LEARNER_ARCHITECTURE.md) · [Final check and handoff](SUBMISSION.md#copyable-handoff) · [Evidence rubric and example](RUBRIC.md)
+## Quick start
 
-## 1. Set up once
+Use Python 3.12 in a fresh virtual environment. From the repository root, extract the marked cells from the [notebook](notebooks/Awlawiya.ipynb) into a new directory and start the API.
 
-1. Get the instructor's workshop repository. Use **Use this template → Create a new repository** if offered, or create a repository from the full starter package with your instructor. Use a **private** learner repository unless you have permission to publish.
-2. In your repository, create `workshop/<your-id>` from `main`. Enable GitHub Actions if necessary. Ask the instructor how to grant review access privately. Never use the instructor's branch for your commits.
-3. Open `notebooks/Awlawiya.ipynb` in Colab, then choose **File → Save a copy in Drive** once. Upload the file from the starter package if the GitHub viewer cannot open a private notebook. Keep that one Drive copy for all three days. Run the Setup cell.
-4. Before class, add a short Markdown note in your Drive copy (for example, `Day 1 setup check`), then save it to your branch, path `notebooks/Awlawiya.ipynb`, using **File → Save a copy in GitHub**. Approve the official Colab integration only if your account permits it. Match the commit SHA in GitHub History and in the green Actions run. This checks Colab, GitHub access, and the Day 1 Python environment.
-5. Standard GitHub-hosted runners are free on public repositories. Private repositories use the account’s included allowance and policies. If Actions is blocked or the allowance is exhausted, use the instructor’s approved training repository instead of enabling billing or changing visibility. The instructor should independently test a learner-equivalent run of Docker, publishing, and reviewer package access. If student accounts cannot publish a package, arrange a permitted training repository before Day 3. Do not make a private repository public to fix a permission problem.
+```sh
+python tools/materialize.py notebooks/Awlawiya.ipynb build
+cd build
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-[Open the notebook file](notebooks/Awlawiya.ipynb) · [Workshop page source](docs/index.html)
+Open [the local API documentation](http://127.0.0.1:8000/docs) to try a prediction. With the server running, use a second terminal from the repository root to run `python build/scripts/smoke.py`. For Docker Compose, the host port is 8081.
 
-## 2. Build and verify
+## Repository guide
 
-Click a lab below to jump straight to its instructions and code in Colab. These links open the public starter for reference. Save a Drive copy once, then do all three days in that same editable copy.
+| Location | Purpose |
+| --- | --- |
+| [notebooks/Awlawiya.ipynb](notebooks/Awlawiya.ipynb) | Source cells, engineering notes, tests and the review record |
+| [tools/materialize.py](tools/materialize.py) | Extracts the files for the selected stage without running notebook code |
+| [.github/workflows/workshop.yml](.github/workflows/workshop.yml) | Compiles, tests and packages the service, then publishes on a verified tag |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Request paths, ports and delivery steps |
+| `build/` | Generated application, model, tests, Docker files and `REVIEW.md`. Recreate this directory from the notebook. |
 
-| Stage | Open the lab in Colab | You're ready to move on when… | Optional videos |
-|---|---|---|---|
-| **Day 1** | [D1.A: API contract](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=d1a) · [D1.B: service architecture and settings](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=d1b) · [D1.C: testing and first commit](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=d1c) | Your valid request scores, invalid data returns 422, and the Day 1 check is green. | [Day 1 videos](VIDEOS.md#day-1) |
-| **Day 2** | [D2.A: Dockerfile](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=d2a) · [D2.B: Compose readiness](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=d2b) · [D2.C: behavior tests and real Compose](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=d2c) | Compose reports both classes and invalid input=422 over HTTP; the live port mapping and image title are verified. | [Day 2 videos](VIDEOS.md#day-2) |
-| **Day 3** | [D3.A: CI regression and repair](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=d3a) · [D3.B: code review](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=d3b) · [D3.C: release and staging](https://colab.research.google.com/github/almiyead-rgb/awlawiya-ai-software-workshop/blob/ba4b857fe74eb5804fcf0a3395bdb7262a77b053/notebooks/Awlawiya.ipynb#scrollTo=d3c) | Staging passes after pulling the published digest in a fresh runner. | [Day 3 videos](VIDEOS.md#day-3) |
+## What changes when service stops?
 
-Read the [course plan](COURSE_PLAN.md), [slide outline and lab map](docs/slides.txt), the [reference results](RUN_RESULTS.md), [daily glossary](GLOSSARY.md), [review and submission checklist](SUBMISSION.md), and [fix common issues](TROUBLESHOOTING.md).
+Imagine two riders who opened support tickets two hours ago. Both followed up twice. One can still use the service. The other reports an interruption. Holding the other inputs constant makes it easy to see how the model uses that last piece of information.
 
-## 3. Save once per checkpoint (or more often)
+| Service interrupted | Calculated score | Expected priority |
+| --- | ---: | --- |
+| No | 0.016288 | `normal` |
+| Yes | 0.564396 | `high` |
 
-- **Ctrl+S** saves your current file to Drive. **File → Save a copy in GitHub** writes your snapshot and commit to the same branch and path. No command line or manual Git credential is required for this route. Verify the commit in GitHub and wait for its Actions result.
-- If OAuth is restricted, use **File → Download → Download .ipynb**, then replace the same notebook file on your workshop branch through GitHub and commit. Keep the Drive copy as the source of truth.
-- At each session, reopen your **Drive copy**, run Setup, then run the file cells through the current day. Update the `STAGE` marker at the relevant checkpoint. Project code in scratch cells or runtime-only files is not transferred.
+These are calculated examples using the weights in `synthetic-lr-v1`. The priority changes at a score of 0.5. Neither score estimates how often a real support team would agree with the recommendation.
 
-## Why Colab and GitHub Actions?
+## API contract
 
-The notebook is your editable source. Actions extracts only literal, marked project files, not arbitrary notebook execution cells. It exercises the real Python app, Docker and Compose, and publishes/pulls the final image. The artifact from a green run contains the generated multi-file service; you do not have to manually copy every Python file to GitHub. The source notebook already contains future-day scaffolding; the milestone marker controls which files and checks are active.
+| Request | Expected behavior |
+| --- | --- |
+| `GET /health` | Returns `200` while the API is running. |
+| `GET /ready` | Returns `200` and the model version when loaded, or `503` if the model is unavailable. |
+| `POST /v1/predict` | Returns a prediction with `200`, rejects invalid input with `422`, or returns `503` for a valid request when the model is unavailable. |
 
-## Course alignment and sources
+All three fields are required. `hours_open` accepts fractional hours from 0 to 720. `followups` accepts integers from 0 to 30. `service_interrupted` must be a JSON boolean. The API rejects additional fields.
 
-The Academy's [AE-204](https://sdaiaacademy.github.io/ae-204/) provides the workshop practice of identifying a change, implementing it, checking acceptance evidence, and reviewing it before merge. This original workshop is not the AE-204 syllabus and does not reproduce Academy lab materials. The mock support domain and data are synthetic.
+## Day 3 · Regression and review
 
-[FastAPI lifecycle testing](https://fastapi.tiangolo.com/advanced/testing-events/) · [Compose readiness](https://docs.docker.com/compose/how-tos/startup-order/) · [GitHub Actions image publication](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images) · [Colab FAQ](https://research.google.com/colaboratory/faq.html)
+[PR #1](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) tracks the proposed merge into `main`. These are branch runs for individual commits.
+
+| Change | What the run showed |
+| --- | --- |
+| [Run 9 · Compile](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498291455/job/152381914134#step:5:1) | Python source compiled before dependency installation and tests. |
+| [Run 10 · Deliberate regression](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498431310/job/152382393448#step:6:1) | A strict `>` returned `normal` at exactly 0.5. The boundary test failed and 12 tests passed. |
+| [Run 12 · Repair](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498649408/job/152383134923#step:6:1) | Restoring `>=` passed the original 13 tests. The review decision remained pending. |
+| [Run 14 · Rounding test](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | All 14 tests passed after adding a check for scores just below 0.5. This run preceded the recorded AI review. |
+| [Run 18 · Full verification](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49500074501) and [PR run 19](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49500086343) | Both checks passed for [5c355ca](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/5c355ca74d71a476199ea39a939090b56c186648). All 14 tests, static checks, Compose requests and the port and title checks passed. The workflow saved `awlawiya-stage-3`. |
+
+### Why the response keeps extra precision near 0.5
+
+A ticket open for 70.12225 hours with no follow-ups and no interruption scored about 0.499999664. Returning the score rounded to six decimals displayed 0.5 alongside `normal`. The service now retains the raw score when rounding would cross the cutoff. The model and the priority rule are unchanged.
+
+### Release status
+
+The notebook records the [AI review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#pullrequestreview-6347268255) and [implementation response](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1#issuecomment-7728901160). The workshop uses the same assistant for both roles. The [Stage 3 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1/checks) must pass before merge. A new version tag on the verified `main` commit triggers publication and temporary staging.
+
+## Day 2 · Docker Compose verification
+
+On 14 December 2026, [Actions run 7](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) built `awlawiya:workshop` from [commit 7bf30b4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/7bf30b41a4e4843261be80943b69dd65e1f8e5d6) and started the API. Once the model was ready, a second container sent HTTP requests to `http://api:8000`.
+
+| Check | Observed result |
+| --- | --- |
+| [Colab notebook](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/blob/7bf30b41a4e4843261be80943b69dd65e1f8e5d6/notebooks/Awlawiya.ipynb) | 13 tests passed in 0.29 s |
+| [Install and test](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:5:1) | 13 tests passed in 0.46 s on GitHub Actions |
+| [Run Compose acceptance](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:7:1) | Both predictions used `synthetic-lr-v1`. The responses were `200 normal`, `200 high` and `422` for an empty JSON object (`{}`). |
+| [Verify the Day 2 port and image label](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/job/151491567883#step:8:1) | Docker reported `127.0.0.1:8081` for container port `8000`. The title was `Awlawiya - Mohammed Alqahtani` and `.env.example` contained `API_PORT=8081`. |
+
+The [request path diagram](ARCHITECTURE.md#docker-compose-request-paths) shows why the host and the smoke container use different ports.
+
+### Reproduce the Compose checks
+
+Download and extract [awlawiya-stage-2](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593/artifacts/16730356209) from run 7. From the directory containing `compose.yaml`, run these commands with Docker Compose installed and `API_PORT` unset.
+
+```sh
+docker compose up --build --wait api
+docker compose run --rm --no-deps smoke
+docker compose port api 8000
+docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.title" }}' awlawiya:workshop
+docker compose down -v
+```
+
+## Day 1 · API tests
+
+**Day 1 · Colab · 13 December 2026** — All **8 tests passed in 0.32 seconds** in the D1.C run. The test suite checks the priority threshold, the response fields and invalid inputs.
+
+The additional test sends `0.5` as `followups` and expects HTTP `422`. A follow-up represents a single event, so only whole numbers count. A ticket can stay open for a fraction of an hour.
+
+### Observed prediction
+
+The Colab demo submitted this ticket to `POST /v1/predict` using FastAPI’s test client.
+
+```json
+{
+  "hours_open": 2,
+  "followups": 0,
+  "service_interrupted": false
+}
+```
+
+The API returned **HTTP 200** with the following body.
+
+```json
+{
+  "priority": "normal",
+  "score": 0.004084,
+  "model_version": "synthetic-lr-v1"
+}
+```
+
+### Validation and model readiness
+
+| Check | Observed result | Interpretation |
+| --- | --- | --- |
+| Send `"0"` as the follow-up count | `POST /v1/predict` returned `422` | The API requires an integer, even when the text contains a digit. |
+| Start the app with `model/unknown.json` | `GET /health` returned `200` | The API process stayed alive. |
+| Check readiness with the same missing model | `GET /ready` returned `503` | The service correctly reported that it could not make predictions. |
+
+The warning `Model did not load; prediction is unavailable.` came from the deliberate missing-file test.
+
+### Valid request with a missing model
+
+A separate local check on 14 December 2026 used the Day 1 files from commit `eb197d5`. With the same valid ticket as above and a missing model file, `POST /v1/predict` returned **HTTP 503** with `{"detail":"Model not ready"}`. This check ran separately from the eight Colab tests.
+
+<details>
+<summary>Reproduce the 503 response</summary>
+
+Run this Python snippet from the extracted Day 1 artifact directory with the development dependencies installed. It changes the model path for one test client and leaves the model file intact.
+
+```python
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+from app.settings import Settings
+
+ticket = {"hours_open": 2, "followups": 0, "service_interrupted": False}
+with TestClient(create_app(Settings(Path("model/unknown.json")))) as client:
+    response = client.post("/v1/predict", json=ticket)
+    print(response.status_code, response.json())
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Model not ready"}
+```
+
+</details>
+
+### Verification record
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Colab setup | Ready | `Environment ready. Start with D1.A.` |
+| GitHub Actions setup | Passed | [Commit e5913a2](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/e5913a27872872c8e95fb59c4113c73a4e2fc8ac) · [Setup run 4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49091437744) |
+| Day 1 API tests in Colab | Passed | `8 passed in 0.32s` |
+| Day 1 API tests on GitHub | Passed | [Commit eb197d5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b) · [Run 5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803) · [Verify workshop](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803/job/151029362676) |
+
+### How to reproduce Day 1
+
+To repeat the checks in Colab, open an editable copy of the [Day 1 notebook](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/blob/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b/notebooks/Awlawiya.ipynb). Keep `STAGE = 1`, run the setup cells, then run the Day 1 sections in order through D1.C. The [workflow](.github/workflows/workshop.yml) rebuilds the project from the saved notebook and runs the Python tests on GitHub.
+
+## Project origin
+
+This project builds on the [Awlawiya workshop starter](https://github.com/almiyead-rgb/awlawiya-ai-software-workshop). The examples use synthetic data. Passing these checks demonstrates the behavior of the API on fixed examples. It does not establish prediction accuracy on real tickets.
