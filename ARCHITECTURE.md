@@ -20,7 +20,7 @@ flowchart TD
     Rule -->|No| Normal["200 · normal"]
 ```
 
-Both successful responses include the priority, score and model version.
+Both successful responses include the priority, score and model version. The service compares the raw score with 0.5 before formatting the response. It preserves the full score when rounding would move a value below 0.5 up to the cutoff.
 
 | Generated file | Responsibility | Why it is separate |
 | --- | --- | --- |
@@ -65,18 +65,27 @@ The [notebook](notebooks/Awlawiya.ipynb) holds the marked source cells. [materia
 flowchart TD
     Drive["Editable Colab notebook"] -->|Save to GitHub| Commit["Workshop branch commit"]
     Commit --> Build["Extract marked files"]
-    Build --> Python["Run Python tests"]
+    Build --> Compile["Compile Python source"]
+    Compile --> Python["Run Python tests"]
     Python -->|Stage 1| Artifact["Stage artifact"]
     Python -->|Stage 2| Compose["Check Compose and HTTP"]
-    Python -->|Stage 3| Quality["Check code and review record"]
-    Quality --> Compose
+    Python -->|Stage 3| Quality["Ruff and mypy"]
+    Quality --> Decision{"Reviewer acceptance recorded?"}
+    Decision -->|No| Hold["Stop before Compose"]
+    Decision -->|Yes| Compose
     Compose --> Artifact
     Artifact -->|Approved Stage 3 PR| Main["Merge and verify main"]
     Main --> Release["Tag and publish verified image"]
     Release --> Staging["Test image by digest"]
 ```
 
-The diagram includes planned delivery steps. Stage 3 requires a peer or instructor to review the pull request. After the feedback is recorded, the automated checks must pass on the same revision before merge. [Run 4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49091437744) verifies the Stage 1 setup at commit `e5913a2`. [Run 5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803) passed for [commit eb197d5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b), which added the fractional follow-up test. Stage 2 passed the Compose checks above. The review, release and staging steps are planned for Day 3.
+The diagram includes planned delivery steps. Stage 3 requires a peer or instructor to review the pull request. After the feedback is recorded, the automated checks must pass on the same revision before merge. [Run 4](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49091437744) verifies the Stage 1 setup at commit `e5913a2`. [Run 5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803) passed for [commit eb197d5](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/commit/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b), which added the fractional follow-up test. Stage 2 passed the Compose checks above. [Run 14](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:7:1) passed the 14 tests, Ruff and mypy, then stopped at the pending review decision.
+
+### Review and release
+
+The reviewer leaves feedback on [PR #1](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1). The notebook records the comment, the response and the decision. The workflow checks the recorded text, so a reviewer still needs to verify the actual conversation.
+
+A merge triggers another verification on `main`. For a new version tag, the publication job checks the stage and commit ancestry before pushing the image to GHCR. A separate runner pulls that exact digest, waits for readiness, runs the HTTP checks and removes the temporary container. These release steps are pending.
 
 ## What a reviewer can trace
 

@@ -1,8 +1,41 @@
 # Awlawiya | Support ticket priority
 
-[**@mohammedqh1**](https://github.com/mohammedqh1) · [Notebook](notebooks/Awlawiya.ipynb) · [Architecture](ARCHITECTURE.md) · [Day 2 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) · [Day 1 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803)
+[**@mohammedqh1**](https://github.com/mohammedqh1) · [Notebook](notebooks/Awlawiya.ipynb) · [Architecture](ARCHITECTURE.md) · [Review PR #1](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) · [Day 2 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) · [Day 1 checks](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49098001803)
 
 Awlawiya suggests a priority of `normal` or `high` for a synthetic support ticket. It considers how long the ticket has been open, how many times the customer has followed up and whether the service is interrupted. The API has no connection to a live support queue.
+
+## Key results
+
+| Evidence | Result |
+| --- | --- |
+| [API and model tests](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | 14 passed, including the exact cutoff and a new rounding case |
+| [Code quality](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:7:1) | Ruff passed, 9 files matched the formatter and mypy checked 5 source files |
+| [Day 2 Docker Compose](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49242311593) | HTTP 200 for both priority labels and HTTP 422 for invalid input |
+| [Day 3 review](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) | Pending a peer or instructor review. The full workflow stops before Compose until acceptance is recorded. |
+
+## Quick start
+
+Use Python 3.12 in a fresh virtual environment. From the repository root, extract the marked cells from the [notebook](notebooks/Awlawiya.ipynb) into a new directory and start the API.
+
+```sh
+python tools/materialize.py notebooks/Awlawiya.ipynb build
+cd build
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [the local API documentation](http://127.0.0.1:8000/docs) to try a prediction. With the server running, use a second terminal from the repository root to run `python build/scripts/smoke.py`. For Docker Compose, the host port is 8081.
+
+## Repository guide
+
+| Location | Purpose |
+| --- | --- |
+| [notebooks/Awlawiya.ipynb](notebooks/Awlawiya.ipynb) | Source cells, engineering notes, tests and the review record |
+| [tools/materialize.py](tools/materialize.py) | Extracts the files for the selected stage without running notebook code |
+| [.github/workflows/workshop.yml](.github/workflows/workshop.yml) | Compiles, tests and packages the service, then publishes on a verified tag |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Request paths, ports and delivery steps |
+| `build/` | Generated application, model, tests, Docker files and `REVIEW.md`. Recreate this directory from the notebook. |
 
 ## What changes when service stops?
 
@@ -24,6 +57,25 @@ These are calculated examples using the weights in `synthetic-lr-v1`. The priori
 | `POST /v1/predict` | Returns a prediction with `200`, rejects invalid input with `422`, or returns `503` for a valid request when the model is unavailable. |
 
 All three fields are required. `hours_open` accepts fractional hours from 0 to 720. `followups` accepts integers from 0 to 30. `service_interrupted` must be a JSON boolean. The API rejects additional fields.
+
+## Day 3 · Regression and review
+
+[PR #1](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/pull/1) tracks the proposed merge into `main`. These are branch runs for individual commits.
+
+| Change | What the run showed |
+| --- | --- |
+| [Run 9 · Compile](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498291455/job/152381914134#step:5:1) | Python source compiled before dependency installation and tests. |
+| [Run 10 · Deliberate regression](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498431310/job/152382393448#step:6:1) | A strict `>` returned `normal` at exactly 0.5. The boundary test failed and 12 tests passed. |
+| [Run 12 · Repair](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49498649408/job/152383134923#step:6:1) | Restoring `>=` passed the original 13 tests. The review decision remained pending. |
+| [Run 14 · Rounding test](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/actions/runs/49499147917/job/152384848657#step:6:1) | All 14 tests passed after adding a check for scores just below 0.5. The separate approval check is still open. |
+
+### Why the response keeps extra precision near 0.5
+
+A ticket open for 70.12225 hours with no follow-ups and no interruption scored about 0.499999664. Returning the score rounded to six decimals displayed 0.5 alongside `normal`. The service now retains the raw score when rounding would cross the cutoff. The model and the priority rule are unchanged.
+
+### Release status
+
+The review record is pending. After a reviewer accepts the changes, the final revision must pass the Stage 3 workflow before merge. Publication and temporary staging require a new version tag on the verified `main` commit.
 
 ## Day 2 · Docker Compose verification
 
@@ -127,13 +179,6 @@ with TestClient(create_app(Settings(Path("model/unknown.json")))) as client:
 ### How to reproduce Day 1
 
 To repeat the checks in Colab, open an editable copy of the [Day 1 notebook](https://github.com/mohammedqh1/Mohammed_Alqahtani_SDAIA_Awlawiya/blob/eb197d5dd5957c9afd72f3262bf44ec8dc1ae63b/notebooks/Awlawiya.ipynb). Keep `STAGE = 1`, run the setup cells, then run the Day 1 sections in order through D1.C. The [workflow](.github/workflows/workshop.yml) rebuilds the project from the saved notebook and runs the Python tests on GitHub.
-
-## Day 3 · Evidence to collect
-
-| Milestone | Evidence to collect |
-| --- | --- |
-| Code review | Reviewed pull request, failing regression check and passing fix |
-| Release | Final commit, tag, image digest and staging run |
 
 ## Project origin
 
